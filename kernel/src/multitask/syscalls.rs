@@ -55,7 +55,7 @@ pub struct Iovec {
 pub fn syscall_handler(registers: &SyscallStackFrame) -> i64 {
     let syscall_id = registers.rax;
 
-    // print_serial!("syscall id: {}\n", syscall_id);
+    print_serial!("syscall id: {}\n", syscall_id);
     // print_serial!("id: {} registers: {:?}\n", syscall_id, registers);
 
     // This set of syscalls are for the current implementation of newlib
@@ -81,6 +81,7 @@ pub fn syscall_handler(registers: &SyscallStackFrame) -> i64 {
             registers.rdi,
         ),
         357 => copy_to_win_buffer(registers.rbx, registers.rcx as *const u32),
+        360 => panic!("Error: sbrk"),
         _ => {
             panic!("Unknown syscall? {}\n", syscall_id);
             return 0;
@@ -309,6 +310,7 @@ fn exit() -> i64 {
 }
 
 fn isatty(file: usize) -> i64 {
+    print_serial!("file is {}\n", file);
     if file == 0 || file == 1 || file == 2 {
         return 1;
     }
@@ -322,12 +324,14 @@ fn getpid() -> i64 {
 }
 
 fn allocate_pages(pages_required: usize) -> i64 {
-    // print_serial!("allocating {}\n", pages_required);
+    print_serial!("allocating {}\n", pages_required);
 
     let address = PAGE_FRAME_ALLOCATOR
         .lock()
         .alloc_page_frames(pages_required);
     PAGE_FRAME_ALLOCATOR.free();
+
+    print_serial!("allocated {:p}\n", address);
     address as i64
 }
 

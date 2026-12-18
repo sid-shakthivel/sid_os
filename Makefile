@@ -6,7 +6,7 @@ PROJECT_PATH = $(shell pwd)
 SYSCALLS = $(shell pwd)/userland/syscalls
 
 run-qemu: all
-	qemu-system-x86_64 -accel hvf -serial stdio -cdrom sid_os.iso
+	qemu-system-x86_64 -serial stdio -cdrom sid_os.iso
 
 run-bochs: all
 	bochs -f bochs/bochsrc.txt -q
@@ -17,7 +17,7 @@ all:
 	# cp res/fs.img isodir/modules
 
 	# Compile syscalls
-	cd $(SYSCALLS) && make 
+	# cd $(SYSCALLS) && make 
 
 	# Userspace modules
 	# cd $(USERLAND_MODULE_1) && make all && make install
@@ -35,4 +35,3 @@ clean:
 	rm -f sid_os.iso
 	rm -f kernel.bin
 	cd kernel && make clean
-	cd modules/program && make clean

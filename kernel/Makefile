@@ -26,7 +26,7 @@ sid_os.iso: kernel.bin
 	grub-mkrescue /usr/lib/grub/i386-pc -o sid_os.iso isodir
 
 kernel.bin: $(ASSEMBLY_OBJECTS) 
-	ld -n --gc-sections -o kernel.bin -T ${LINKER_FILE} ${ASSEMBLY_OBJECTS} $(FONT_OBJ_PATH) $(RUST_LIBRARY)
+	ld -v -n --gc-sections -o kernel.bin -T ${LINKER_FILE} ${ASSEMBLY_OBJECTS} $(FONT_OBJ_PATH) $(RUST_LIBRARY)
 
 # $(FONT_OBJ_PATH): $(FONT_PATH)
 # 	objcopy -O elf64-x86-64 -B i386 -I binary $(FONT_PATH) $(FONT_OBJ_PATH)
@@ -35,7 +35,7 @@ $(ASSEMBLY_OBJECTS): $(ASSEMBLY_SOURCES)
 	$(ASSEMBLER) $(ASSEMBLER_FLAGS) $(patsubst $(OBJ)/%.o, %.asm, $@) -o $@
 
 clean:
-	$(R_COMPILER) cleans
+	$(R_COMPILER) clean
 
 run:
 	RUST_TARGET_PATH=$(KERNEL_PATH) $(R_COMPILER) build --target $(TARGET)

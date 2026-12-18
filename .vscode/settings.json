@@ -21,7 +21,8 @@
         "functional": "c",
         "unistd.h": "c",
         "lauxlib.h": "c",
-        "libforth.h": "c"
+        "libforth.h": "c",
+        "stat.h": "c"
     },
-    "rust-analyzer.cargo.target": "x86_64-sid_os-none",
+    "rust-analyzer.cargo.target": "x86_64-sid_os-none"
 }
