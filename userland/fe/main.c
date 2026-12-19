@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "../syscalls/syscalls.h"
+#include <sys/sidos.h>
 
 static Window *new_window;
 

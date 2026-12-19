@@ -55,7 +55,6 @@ pub struct Iovec {
 pub fn syscall_handler(registers: &SyscallStackFrame) -> i64 {
     let syscall_id = registers.rax;
 
-    print_serial!("syscall id: {}\n", syscall_id);
     // print_serial!("id: {} registers: {:?}\n", syscall_id, registers);
 
     // This set of syscalls are for the current implementation of newlib
@@ -96,7 +95,7 @@ fn read(file: usize, buffer: *mut u8, length: usize) -> i64 {
 
     // assert!(file == 0, "Error: No implementation for stdin");
 
-    print_serial!("Reading {} {}\n", file, length);
+    // print_serial!("Reading {} {}\n", file, length);?
 
     let current_proc = PROCESS_MANAGER.lock().get_current_process();
     PROCESS_MANAGER.free();
@@ -138,7 +137,7 @@ fn write(file: usize, buffer: *mut u8, length: usize) -> i64 {
             // 2 refers to stderr and writes to the console
             for i in 0..(length) {
                 let character = unsafe { *buffer.offset(i as isize) };
-                print_serial!("{}", character as char);
+                // print_serial!("{}", character as char);
             }
         }
         _ => {
@@ -172,7 +171,7 @@ fn open(file: *const u8, flags: usize) -> i64 {
         panic!("Not implemented")
     }
 
-    print_serial!("open\n");
+    // print_serial!("open\n");
 
     let file = VFS.lock().open_addr(filepath);
     VFS.free();
@@ -182,7 +181,7 @@ fn open(file: *const u8, flags: usize) -> i64 {
 
     unsafe {
         let file_mut_ref = unsafe { &mut (*file) };
-        print_serial!("file: {:?}\n", file_mut_ref);
+        // print_serial!("file: {:?}\n", file_mut_ref);
 
         FILE_TABLE_COUNTER += 1;
         current_proc.fdt.set(FILE_TABLE_COUNTER, file);
@@ -209,12 +208,12 @@ fn lseek(fd: usize, new_offset: isize, whence: usize) -> i64 {
 
     assert!(new_offset >= 0, "Error: Offset must be above 0");
 
-    print_serial!(
-        "lseek fd = {} whence = {} offset = {}\n",
-        fd,
-        whence,
-        new_offset
-    );
+    // print_serial!(
+    //     "lseek fd = {} whence = {} offset = {}\n",
+    //     fd,
+    //     whence,
+    //     new_offset
+    // );
 
     let current_proc = PROCESS_MANAGER.lock().get_current_process();
     PROCESS_MANAGER.free();
@@ -263,7 +262,7 @@ fn mmap(addr: usize, length: usize, prot: usize, flags: usize, fd: i32, offset: 
                 | MemoryMappingFlags::MapPrivate as usize)
     );
 
-    print_serial!("{} {} {} {} {} {}\n", addr, length, prot, flags, fd, offset);
+    // print_serial!("{} {} {} {} {} {}\n", addr, length, prot, flags, fd, offset);
 
     let adddr = kmalloc(length);
 
@@ -295,7 +294,7 @@ fn writev(fd: usize, iovec: *const Iovec, count: usize) -> i64 {
 
         for j in 0..(length) {
             let character = unsafe { *buffer.offset(j as isize) };
-            print_serial!("{}", character as char);
+            // print_serial!("{}", character as char);
         }
     }
 
@@ -310,7 +309,7 @@ fn exit() -> i64 {
 }
 
 fn isatty(file: usize) -> i64 {
-    print_serial!("file is {}\n", file);
+    // print_serial!("file is {}\n", file);
     if file == 0 || file == 1 || file == 2 {
         return 1;
     }
@@ -324,7 +323,7 @@ fn getpid() -> i64 {
 }
 
 fn allocate_pages(pages_required: usize) -> i64 {
-    print_serial!("allocating {}\n", pages_required);
+    // print_serial!("allocating {}\n", pages_required);
 
     let address = PAGE_FRAME_ALLOCATOR
         .lock()

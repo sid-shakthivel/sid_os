@@ -113,13 +113,14 @@ impl Window {
         }
     }
 
+    // Copies a width * (height - title) pixel buffer into the area below the title bar
     pub fn copy_buffer_to_buffer(&mut self, buffer_addr: *const u32) {
-        // Wont work because of the offset to get to the actual main content bit
-        let count = (self.width * (self.height - WINDOW_TITLE_HEIGHT)) as usize;
+        let count = self.width as usize * (self.height - WINDOW_TITLE_HEIGHT) as usize;
 
         unsafe {
-            let buffer_offset = buffer_addr.add(self.width as usize * WINDOW_TITLE_HEIGHT as usize);
-            core::ptr::copy(buffer_addr, self.buffer_addr as *mut u32, count)
+            let content_addr = (self.buffer_addr as *mut u32)
+                .add(self.width as usize * WINDOW_TITLE_HEIGHT as usize);
+            core::ptr::copy(buffer_addr, content_addr, count)
         }
     }
 
@@ -149,8 +150,9 @@ impl Window {
 
                 if (line & (1 << (7 - cx))) != 0 {
                     unsafe {
-                        *buffer_ptr.offset((adjusted_y * self.width + adjusted_x) as isize) =
-                            colour;
+                        *buffer_ptr.add(
+                            adjusted_y as usize * self.width as usize + adjusted_x as usize,
+                        ) = colour;
                     }
                 }
             }
